@@ -1,0 +1,208 @@
+/*
+VitaSport - Landing page (single-file React component)
+Updated to set ebook price to 30€ TTC and to make coaching prices editable via CONFIG.
+
+Instructions:
+ - This is a self-contained React component using Tailwind CSS classes.
+ - Replace placeholders (YOUR_STRIPE_CHECKOUT_URL, YOUR_CALENDLY_URL, MAILCHIMP_FORM_ACTION, ebook PDF link) with your real links.
+ - To preview: drop into a React app (Vite / Next.js) with Tailwind configured.
+ - Calendly embed uses the inline widget. Ensure Calendly script is included in your index.html or keep the provided script tag.
+ - For production payments use Stripe server-side Checkout sessions or PayPal/Payhip integration.
+
+WHAT I CHANGED:
+ - Ebook price set to 30€ (TTC) as requested.
+ - Coaching package prices are stored in CONFIG and easy to change.
+ - Buttons link to placeholders you can replace later without changing the code structure.
+
+*/
+
+import React from 'react';
+
+// --- CONFIG: change these values directly ---
+const CONFIG = {
+  siteName: 'VieTaSport',
+  coachName: 'Kevin Djokele',
+  ebook: {
+    title: 'Prise de masse méthodique', // change to your ebook full title
+    priceEUR: 30, // price in euros (TTC)
+    fileUrl: 'PATH_TO_YOUR_EBOOK_PDF', // upload pdf to your host and add link
+    stripeCheckoutUrl: 'YOUR_STRIPE_CHECKOUT_URL', // replace with Stripe/Payhip checkout link
+  },
+  calendlyUrl: 'https://calendly.com/YOUR_CALENDLY_URL', // replace with your Calendly
+  coachingPackages: [
+    { id: 'decouverte', title: 'Séance découverte', priceEUR: 60, description: ['Bilan initial', 'Plan action 2 semaines'] },
+    { id: 'pack4', title: 'Pack 4 séances', priceEUR: 220, description: ['Plan 8 semaines', 'Suivi nutritionnel', "Accès à l'e‑book"] },
+    { id: 'mois', title: "Coaching 1‑mois", priceEUR: 350, description: ['Programmes personnalisés', '1 appel hebdo', 'Messages illimités'] },
+  ],
+};
+
+export default function VitaSportLanding() {
+  const handleBuyEbook = () => {
+    if (CONFIG.ebook.stripeCheckoutUrl && CONFIG.ebook.stripeCheckoutUrl !== 'YOUR_STRIPE_CHECKOUT_URL') {
+      window.location.href = CONFIG.ebook.stripeCheckoutUrl;
+      return;
+    }
+    // fallback: open direct PDF
+    if (CONFIG.ebook.fileUrl && CONFIG.ebook.fileUrl !== 'PATH_TO_YOUR_EBOOK_PDF') {
+      window.open(CONFIG.ebook.fileUrl, '_blank');
+      return;
+    }
+    alert('Remplacez \"YOUR_STRIPE_CHECKOUT_URL\" ou \"PATH_TO_YOUR_EBOOK_PDF\" dans le fichier de configuration pour activer l\'achat.');
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* Calendly script - keep in index.html ideally */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `!function(){var e=document.createElement("script");e.src="https://assets.calendly.com/assets/external/widget.js",document.head.appendChild(e);}()`,
+        }}
+      />
+
+      <header className="bg-white shadow">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold">VS</div>
+            <div>
+              <h1 className="text-lg font-semibold">{CONFIG.siteName}</h1>
+              <p className="text-sm text-gray-500">Coaching & guide prise de masse</p>
+            </div>
+          </div>
+          <nav className="flex items-center gap-4">
+            <a href="#ebook" className="text-sm hover:underline">E‑book</a>
+            <a href="#coaching" className="text-sm hover:underline">Coaching</a>
+            <a href="#avis" className="text-sm hover:underline">Avis</a>
+            <a href="#contact" className="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm">Me contacter</a>
+          </nav>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-6 py-12">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div>
+            <h2 className="text-3xl md:text-4xl font-extrabold leading-tight">Transforme ta prise de masse — le guide complet + coaching personnalisé</h2>
+            <p className="mt-4 text-gray-600">Un e‑book pratique et un accompagnement sur mesure pour gagner de la masse proprement, sans erreurs et sans perdre de temps. Programmes, nutrition, suivi hebdomadaire.</p>
+
+            <ul className="mt-6 space-y-2 text-sm text-gray-700">
+              <li>✅ Plan alimentaire spécifique prise de masse</li>
+              <li>✅ Programmes d'entraînement progressifs (4 niveaux)</li>
+              <li>✅ Modèles de suivi et bilan mensuel</li>
+            </ul>
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-4">
+              <button onClick={handleBuyEbook} className="px-6 py-3 bg-indigo-600 text-white rounded-md font-semibold">Acheter l'e‑book — {CONFIG.ebook.priceEUR}€ TTC</button>
+              <a href="#coaching" className="px-6 py-3 border border-indigo-600 text-indigo-600 rounded-md text-center">Réserver un coaching</a>
+            </div>
+
+            <div className="mt-6 text-xs text-gray-500">Paiement sécurisé • Facture disponible • TVA gérée selon client</div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 shadow-sm">
+            <div className="flex items-center gap-4">
+              <img src="/ebook-cover-placeholder.jpg" alt="ebook" className="w-28 h-38 object-cover rounded-md shadow" />
+              <div>
+                <div className="text-sm text-gray-500">E‑book</div>
+                <div className="text-2xl font-bold mt-1">{CONFIG.ebook.title}</div>
+                <div className="mt-2 text-gray-600">24 programmes • 12 semaines • 1 plan nutritionnel</div>
+                <div className="mt-4 flex gap-2">
+                  <div className="px-3 py-1 bg-gray-100 rounded text-sm">PDF</div>
+                  <div className="px-3 py-1 bg-gray-100 rounded text-sm">Accès immédiat</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t pt-4">
+              <div className="text-sm text-gray-600">Prix</div>
+              <div className="text-3xl font-extrabold">{CONFIG.ebook.priceEUR}€</div>
+              <div className="mt-4">
+                <button onClick={handleBuyEbook} className="w-full px-4 py-3 bg-green-600 text-white rounded-md font-semibold">Acheter maintenant</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Coaching section */}
+        <section id="coaching" className="mt-16">
+          <h3 className="text-2xl font-bold">Coaching personnalisé</h3>
+          <p className="mt-2 text-gray-600">Options flexibles — séance unique ou packs. Réserve en ligne, je m'occupe du reste.</p>
+
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {CONFIG.coachingPackages.map(pkg => (
+              <div key={pkg.id} className="bg-white p-6 rounded-xl shadow-sm">
+                <div className="text-sm text-gray-500">{pkg.title}</div>
+                <div className="text-2xl font-bold mt-2">{pkg.priceEUR}€</div>
+                <ul className="mt-3 text-sm text-gray-700 space-y-1">
+                  {pkg.description.map((d, i) => <li key={i}>– {d}</li>)}
+                </ul>
+                <div className="mt-4">
+                  <a href={`${CONFIG.calendlyUrl}?event=${pkg.id}`} className="inline-block w-full text-center px-4 py-2 border border-indigo-600 rounded-md">Réserver</a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div>
+              <h4 className="font-semibold">Réserver via Calendly</h4>
+              <p className="text-gray-600 mt-2">Sélectionne un créneau et paie si nécessaire. Les réservations sont synchronisées automatiquement.</p>
+
+              <div className="mt-4">
+                {/* Calendly inline widget - replace YOUR_CALENDLY_URL */}
+                <div className="calendly-inline-widget" data-url={CONFIG.calendlyUrl} style={{ minWidth: '320px', height: '630px' }} />
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-semibold">Pourquoi choisir ce coaching ?</h4>
+              <ul className="mt-3 text-gray-700 space-y-2">
+                <li>• Méthode adaptée à la morphologie</li>
+                <li>• Expérience en milieu scolaire et individuel</li>
+                <li>• Objectif clair : 6–12 semaines visibles</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section id="avis" className="mt-16">
+          <h3 className="text-2xl font-bold">Ils ont testé</h3>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <blockquote className="bg-white p-5 rounded-lg shadow-sm">"J'ai pris 5kg propre en 3 mois, guide et coaching au top."<div className="mt-3 text-sm text-gray-500">— A. Dupont</div></blockquote>
+            <blockquote className="bg-white p-5 rounded-lg shadow-sm">"Programmes clairs, je recommande."<div className="mt-3 text-sm text-gray-500">— S. Martin</div></blockquote>
+            <blockquote className="bg-white p-5 rounded-lg shadow-sm">"Super suivi, coach très disponible."<div className="mt-3 text-sm text-gray-500">— L. Moreau</div></blockquote>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="mt-16 bg-white p-6 rounded-xl shadow-sm">
+          <h4 className="text-xl font-semibold">FAQ</h4>
+          <details className="mt-3"><summary className="cursor-pointer">Comment je reçois l'e‑book ?</summary><p className="mt-2 text-gray-600">Après paiement, tu reçois un lien de téléchargement immédiat. Si tu réserves un pack coaching, l'e‑book est inclus.</p></details>
+          <details className="mt-3"><summary className="cursor-pointer">Facturation / TVA</summary><p className="mt-2 text-gray-600">Une facture est émise après paiement. Si tu es en France, la TVA s'applique selon ton statut et celui du client.</p></details>
+        </section>
+
+        {/* Contact */}
+        <section id="contact" className="mt-10">
+          <h4 className="text-lg font-semibold">Contact</h4>
+          <p className="text-gray-600 mt-2">Tu veux qu'on en parle ? Envoie un message ou réserve directement.</p>
+
+          <form action="MAILCHIMP_FORM_ACTION" method="POST" className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input name="EMAIL" type="email" placeholder="Ton email" required className="p-3 rounded-md border" />
+            <input name="NAME" type="text" placeholder="Ton prénom" className="p-3 rounded-md border" />
+            <button type="submit" className="px-4 py-3 bg-indigo-600 text-white rounded-md">S'inscrire</button>
+          </form>
+        </section>
+
+      </main>
+
+      <footer className="bg-white border-t mt-12">
+        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col md:flex-row items-center justify-between">
+          <div className="text-sm text-gray-600">© {new Date().getFullYear()} {CONFIG.siteName} — Coach {CONFIG.coachName}</div>
+          <div className="flex gap-4 mt-4 md:mt-0">
+            <a href="#" className="text-sm hover:underline">Mentions légales</a>
+            <a href="#" className="text-sm hover:underline">Politique de confidentialité</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
